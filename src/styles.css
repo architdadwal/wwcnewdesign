@@ -211,7 +211,7 @@ img {
   gap: 9px;
 }
 .hero-search {
-    display:none;
+    display:none !important;
   margin-top: 54px;
   display: flex;
   align-items: center;
