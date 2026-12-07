@@ -1021,6 +1021,54 @@ img {
   margin-top: 10px !important;
   width: max-content;
 }
+.footer-socials {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 22px;
+}
+.footer-socials > span {
+  color: #47665d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.footer-social-links {
+  display: flex;
+  gap: 9px;
+}
+.footer-social-links a {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #47615855;
+  border-radius: 50%;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.footer-social-links a:hover {
+  color: var(--orange);
+  background: #fff;
+  border-color: var(--orange);
+  transform: translateY(-2px);
+}
+.footer-social-links a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+.footer-social-links svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.footer-social-links .tripadvisor-pupil {
+  fill: currentColor;
+  stroke: none;
+}
 .footer-bottom {
   border-top: 1px solid #173b3528;
   padding-top: 20px;

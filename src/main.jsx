@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Link, NavLink, useLocation, useParams } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, Menu, X, MapPin, Waves, Fish, Mountain, Bird, Compass, Phone, Mail, ChevronDown, Clock, TentTree, Flame, Coffee, ShieldCheck, PawPrint, Plane, CalendarDays } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Menu, X, MapPin, Waves, Fish, Mountain, Bird, Compass, Phone, Mail, ChevronDown, Clock, TentTree, Flame, Coffee, ShieldCheck, PawPrint, Plane, CalendarDays, Instagram, Facebook } from 'lucide-react';
 import './styles.css';
 
 const featuredVideos = [
@@ -288,7 +288,40 @@ function Header() {
     </header>
   </>
 }
-function Footer() { return <footer className="footer"><div className="footer-logos"><span>THE KUMAON HIMALAYA</span><span>RIVERSIDE CAMPS</span><span>RAW ADVENTURE · REAL COMFORT</span></div><div className="footer-main"><div className="footer-brandcol"><img src={IMG + 'wild-water-creek-logo.png'} alt="Wild Water Creek" /><p>Raw Himalayan adventure, without roughing it. Two off-beat riverside camps in the rugged Kumaon Himalayas.</p><a className="footer-map" href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Find us on map <MapPin size={15} /></a></div><div><h4>EXPLORE</h4><Link to="/about">About us</Link><Link to="/camps">Our camps</Link><Link to="/activities">Activities</Link><Link to="/journal">Journal</Link><Link to="/faq">FAQs</Link></div><div><h4>OUR CAMPS</h4><Link to="/camps/bhikiyasain">Bhikiyasain</Link><Link to="/camps/pancheshwar">Pancheshwar</Link><a href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Bhikiyasain map</a><a href="https://maps.app.goo.gl/fTD4CFkqKYB7pbSo8" target="_blank" rel="noreferrer">Pancheshwar map</a></div><div><h4>GET IN TOUCH</h4><a href={`tel:+${PHONE}`}>+91 97115 30411</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a><a href={wa()} target="_blank" rel="noreferrer">WhatsApp enquiries</a><a href="https://instagram.com/wildwatercreek/links" target="_blank" rel="noreferrer">Videos & social links</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Wild Water Creek. All rights reserved.</span><span>Travel gently. Leave no trace.</span></div></footer> }
+function TripadvisorIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M3.5 8.5c2.1-2.2 4.8-3.3 8.5-3.3s6.4 1.1 8.5 3.3M5.2 7.3 3.5 5.5m15.3 1.8 1.7-1.8" />
+    <circle cx="8.5" cy="12" r="4.1" />
+    <circle cx="15.5" cy="12" r="4.1" />
+    <circle cx="8.5" cy="12" r="1.1" className="tripadvisor-pupil" />
+    <circle cx="15.5" cy="12" r="1.1" className="tripadvisor-pupil" />
+    <path d="m11 15.4 1 1 1-1M5.5 18l-2 2m15-2 2 2" />
+  </svg>;
+}
+function Footer() {
+  return <footer className="footer">
+    <div className="footer-logos"><span>THE KUMAON HIMALAYA</span><span>RIVERSIDE CAMPS</span><span>RAW ADVENTURE · REAL COMFORT</span></div>
+    <div className="footer-main">
+      <div className="footer-brandcol">
+        <img src={IMG + 'wild-water-creek-logo.png'} alt="Wild Water Creek" />
+        <p>Raw Himalayan adventure, without roughing it. Two off-beat riverside camps in the rugged Kumaon Himalayas.</p>
+        <a className="footer-map" href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Find us on map <MapPin size={15} /></a>
+        <div className="footer-socials">
+          <span>FOLLOW &amp; REVIEW</span>
+          <div className="footer-social-links" aria-label="Social media and review links">
+            <a href="https://www.instagram.com/wildwatercreek/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={16} /></a>
+            <a href="https://www.facebook.com/wildwatercreek/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><Facebook size={16} /></a>
+            <a href="https://www.tripadvisor.in/Hotel_Review-g10779113-d33059473-Reviews-Wild_Water_Creek_Bhikiyasain-Almora_District_Uttarakhand.html" target="_blank" rel="noreferrer" aria-label="Tripadvisor" title="Tripadvisor"><TripadvisorIcon /></a>
+          </div>
+        </div>
+      </div>
+      <div><h4>EXPLORE</h4><Link to="/about">About us</Link><Link to="/camps">Our camps</Link><Link to="/activities">Activities</Link><Link to="/journal">Journal</Link><Link to="/faq">FAQs</Link></div>
+      <div><h4>OUR CAMPS</h4><Link to="/camps/bhikiyasain">Bhikiyasain</Link><Link to="/camps/pancheshwar">Pancheshwar</Link><a href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Bhikiyasain map</a><a href="https://maps.app.goo.gl/fTD4CFkqKYB7pbSo8" target="_blank" rel="noreferrer">Pancheshwar map</a></div>
+      <div><h4>GET IN TOUCH</h4><a href={`tel:+${PHONE}`}>+91 97115 30411</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a><a href={wa()} target="_blank" rel="noreferrer">WhatsApp enquiries</a></div>
+    </div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Wild Water Creek. All rights reserved.</span><span>Travel gently. Leave no trace.</span></div>
+  </footer>;
+}
 function WhatsApp() { return <a className="wa-float" href={wa()} target="_blank" rel="noreferrer"><Phone size={18} /><span>Enquire on WhatsApp</span></a> }
 function Layout({ children }) { return <><Header />{children}<Footer /><WhatsApp /><MotionObserver /></> }
 function MotionObserver() {
