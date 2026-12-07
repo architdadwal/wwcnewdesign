@@ -4,51 +4,215 @@ import { BrowserRouter, Routes, Route, Link, NavLink, useLocation, useParams } f
 import { ArrowUpRight, ArrowRight, Menu, X, MapPin, Waves, Fish, Mountain, Bird, Compass, Phone, Mail, ChevronDown, Clock, TentTree, Flame, Coffee, ShieldCheck, PawPrint, Plane, CalendarDays } from 'lucide-react';
 import './styles.css';
 
+const featuredVideos = [
+  { title: 'Surviving Indias DEADLIEST Jungle...', url: 'https://www.youtube.com/watch?v=Csa2dAY7PBs' },
+  { title: 'HIMALAYA - LAND OF GIANTS | GOONCH EXPEDITION', url: 'https://www.youtube.com/watch?v=P_x_w1eDz2s' },
+  { title: 'I Caught India’s MAN EATER…', url: 'https://www.youtube.com/watch?v=fSE0hMy3byA' },
+  { title: 'Chasing Goonch | My Journey Into India for One Fish', url: 'https://www.youtube.com/watch?v=IUCwm-L645k' }
+
+];
+
+function getYouTubeVideoId(url) {
+  try {
+    const parsedUrl = new URL(url);
+    const host = parsedUrl.hostname.replace(/^www\./, '').toLowerCase();
+    let videoId = '';
+
+    if (host === 'youtu.be') {
+      videoId = parsedUrl.pathname.split('/').filter(Boolean)[0] || '';
+    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      videoId = parsedUrl.searchParams.get('v') || parsedUrl.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1] || '';
+    }
+
+    return /^[\w-]{11}$/.test(videoId) ? videoId : '';
+  } catch {
+    return '';
+  }
+}
+
+function VideoGallery() {
+  const trackRef = React.useRef(null);
+  const videos = featuredVideos.flatMap(video => {
+    const videoId = getYouTubeVideoId(video.url);
+    return videoId ? [{ ...video, videoId }] : [];
+  });
+
+  const moveCarousel = direction => {
+    const track = trackRef.current;
+    const card = track?.querySelector('.video-card');
+    if (!track || !card) return;
+    const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: direction * (card.clientWidth + gap), behavior: 'smooth' });
+  };
+
+  return <section className="video-section">
+    <div className="video-heading">
+      <div>
+        <Eyebrow>WILD WATER CREEK FILMS</Eyebrow>
+        <h2>Stories from the wild.</h2>
+        <p>River days, camp life and adventures from the Kumaon Himalayas.</p>
+      </div>
+      {videos.length > 1 && <div className="video-carousel-controls">
+        <button type="button" onClick={() => moveCarousel(-1)} aria-label="Previous videos">←</button>
+        <button type="button" onClick={() => moveCarousel(1)} aria-label="Next videos">→</button>
+      </div>}
+    </div>
+    {videos.length > 0
+      ? <div className="video-track" ref={trackRef} aria-label="Featured YouTube videos">
+        {videos.map(video => <a className="video-card" key={video.videoId} href={video.url} target="_blank" rel="noreferrer">
+          <div className="video-thumbnail">
+            <img src={`https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy" />
+            <span className="video-play" aria-hidden="true">▶</span>
+          </div>
+          <div className="video-card-copy">
+            <h3>{video.title}</h3>
+            <span>Watch on YouTube <ArrowUpRight size={15} /></span>
+          </div>
+        </a>)}
+      </div>
+      : <div className="video-empty">
+        <img src={P.river} alt="The river flowing through the Kumaon Himalayas" />
+        <div>
+          <h3>Your river stories, in motion.</h3>
+          <p>Add up to five YouTube URLs to the <code>featuredVideos</code> list at the top of <code>src/main.jsx</code>. Their thumbnails will load automatically.</p>
+        </div>
+      </div>}
+  </section>;
+}
+
+const guestReviews = [
+  {
+    id: 'mathys-muller',
+    author: 'Mathys Muller',
+    location: 'Bhikiyasain',
+    source: 'Google review',
+    rating: 5,
+    quote: 'Wild Water Creek Bhikiyasen was by far the best experience I have ever had.',
+    url: 'https://maps.app.goo.gl/1TqPAYr9scKQxD6K6'
+  },
+  {
+    id: 'arjun',
+    author: 'Arjun',
+    source: 'Google review',
+    quote: "My wife and I spent three wonderful nights at Wild Water Creek. It was easily one of the best holidays we've had.",
+    url: 'https://maps.app.goo.gl/1TqPAYr9scKQxD6K6'
+  },
+  {
+    id: 'davidgi871gn',
+    author: 'davidgI871GN',
+    source: 'Google review',
+    quote: 'I chose Wild Water Creek as my operator for goonch catfish because they were the most eager and enthusiastic I spoke to.',
+    url: 'https://maps.app.goo.gl/1TqPAYr9scKQxD6K6'
+  },
+  {
+    id: 'amanda-ward',
+    author: 'Amanda Ward',
+    source: 'Google review',
+    quote: 'An absolutely magical experience! The food was wonderful and the fishing some of the best in the world.',
+    url: 'https://maps.app.goo.gl/1TqPAYr9scKQxD6K6'
+  },
+  {
+    id: 'malini-pant',
+    author: 'Malini Pant',
+    source: 'Google review',
+    quote: 'The location is magnificent no doubt, but the welcome by the host was too good.',
+    url: 'https://maps.app.goo.gl/1TqPAYr9scKQxD6K6'
+  }
+];
+
+function ReviewSection() {
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const reviews = guestReviews.filter(review => review.author && review.quote && review.source);
+  const activeReview = reviews[activeIndex];
+
+  React.useEffect(() => {
+    if (reviews.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveIndex(index => (index + 1) % reviews.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [reviews.length]);
+
+  const changeReview = direction => {
+    setActiveIndex(index => (index + direction + reviews.length) % reviews.length);
+  };
+
+  return <section className="reviews-section section-pad" aria-labelledby="guest-review-title">
+    <div className="section-title">
+      <Eyebrow>REAL WORDS · REAL ADVENTURES</Eyebrow>
+      <h2 id="guest-review-title">A few stories from the river.</h2>
+      <p>Kind words shared by guests after their time with Wild Water Creek.</p>
+    </div>
+    <div className="review-carousel">
+      <article className="review-card" key={activeReview.id} aria-live="polite">
+      <div className="review-card__top">
+        <div className="review-card__avatar" aria-hidden="true">{activeReview.author.charAt(0)}</div>
+        <div className="review-card__author">
+          <strong>{activeReview.author}</strong>
+          <span>{activeReview.location ? `${activeReview.location} · ` : ''}{activeReview.source}</span>
+        </div>
+        {activeReview.rating && <span className="review-card__stars" aria-label={`${activeReview.rating} out of 5 stars`}>{'★'.repeat(activeReview.rating)}</span>}
+      </div>
+      <blockquote>“{activeReview.quote}”</blockquote>
+      {activeReview.url && <a className="review-card__link" href={activeReview.url} target="_blank" rel="noreferrer">
+        Read the review on {activeReview.source} <ArrowUpRight size={16} />
+      </a>
+      }
+      </article>
+      <div className="review-controls" role="group" aria-label="Review carousel controls">
+        <button type="button" onClick={() => changeReview(-1)} disabled={reviews.length < 2} aria-label="Previous review">←</button>
+        <span aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}</span>
+        <button type="button" onClick={() => changeReview(1)} disabled={reviews.length < 2} aria-label="Next review">→</button>
+      </div>
+    </div>
+  </section>;
+}
+
 const PHONE = '919711530411';
 const EMAIL = 'wild@wildwatercreek.com';
 const wa = (message = 'Hello Wild Water Creek, I would like to enquire about a stay.') => `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
 const IMG = '/images/';
 const P = {
-   hero: IMG + 'home-hero-tent.jpeg', river: IMG + 'home-river-panorama.jpeg', bhiki: IMG + 'bhikiyasain-riverside-camp.jpeg', bhikiValley: IMG + 'bhikiyasain-river-valley.jpeg', bhikiNight: IMG + 'bhikiyasain-night-camp.jpeg', bhikiDay: IMG + 'bhikiyasain-camp-day.jpeg', panch: IMG + 'pancheshwar-riverside-camps.jpeg', panchTent: IMG + 'pancheshwar-tent-exterior.jpeg', panchInside: IMG + 'pancheshwar-tent-interior.jpeg', fire: IMG + 'pancheshwar-campfire.jpeg', mahseer: IMG + 'golden-mahseer-river-catch.jpeg', mahseerTeam: IMG + 'golden-mahseer-angling-team.jpeg', mahseerCatch: IMG + 'golden-mahseer-family-catch.jpeg', goonch: IMG + 'goonch-expedition-large-catch.jpeg', goonchTeam: IMG + 'goonch-expedition-team-catch.jpeg', goonchAngler: IMG + 'goonch-expedition-angler-closeup.jpeg', bird: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1200&q=85', forest: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85', trek: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=85'
+  hero: IMG + 'home-hero-tent.jpeg', river: IMG + 'home-river-panorama.jpeg', bhiki: IMG + 'bhikiyasain-riverside-camp.jpeg', bhikiValley: IMG + 'bhikiyasain-river-valley.jpeg', bhikiNight: IMG + 'bhikiyasain-night-camp.jpeg', bhikiDay: IMG + 'bhikiyasain-camp-day.jpeg', panch: IMG + 'pancheshwar-riverside-camps.jpeg', panchTent: IMG + 'pancheshwar-tent-exterior.jpeg', panchInside: IMG + 'pancheshwar-tent-interior.jpeg', fire: IMG + 'pancheshwar-campfire.jpeg', mahseer: IMG + 'golden-mahseer-river-catch.jpeg', mahseerTeam: IMG + 'golden-mahseer-angling-team.jpeg', mahseerCatch: IMG + 'golden-mahseer-family-catch.jpeg', goonch: IMG + 'goonch-expedition-large-catch.jpeg', goonchTeam: IMG + 'goonch-expedition-team-catch.jpeg', goonchAngler: IMG + 'goonch-expedition-angler-closeup.jpeg', bird: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=1200&q=85', forest: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1400&q=85', trek: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=85'
 };
 const camps = [
-   { slug: 'bhikiyasain', name: 'Bhikiyasain', eyebrow: 'THE QUIETER RIVER CAMP', image: P.bhikiValley, desc: 'Hidden in the remote folds of Bhikiyasain, this is a basecamp for those who want to push past the edge of the map.', body: 'Sleep in comfortable river-view tents with heaters and hot water, fuelled by hearty, farm-fresh meals. By day, forge through hidden valleys, chase waterfalls and track wildlife. By night, gather around roaring bonfires under a sky thick with stars. This camp is the launchpad for multi-day Goonch expeditions.', facilities: 'River-view tents · Attached bathrooms · Heaters · Hot water · In-house kitchen', map: 'https://maps.app.goo.gl/neE7oUiH6dm3nZNs8' },
-   { slug: 'pancheshwar', name: 'Pancheshwar', eyebrow: 'WHERE TWO RIVERS MEET', image: P.panch, desc: 'At the dramatic Saryu–Kali confluence, Pancheshwar stands its ground in one of the boldest river landscapes of the Himalayas.', body: 'Expect comfortable river-view tents, hot water and good food. The untamed water at your doorstep is the real draw: this is the launch point for Kali River rafting and fishing excursions targeting the legendary Golden Mahseer. Hike rugged confluence trails or explore deep riverine forests between river adventures.', facilities: 'River-view tents · Detached bathrooms · Air coolers · Hot water · In-house kitchen', map: 'https://maps.app.goo.gl/fTD4CFkqKYB7pbSo8' }
+  { slug: 'bhikiyasain', name: 'Bhikiyasain', eyebrow: 'THE QUIETER RIVER CAMP', image: P.bhikiValley, desc: 'Hidden in the remote folds of Bhikiyasain, this is a basecamp for those who want to push past the edge of the map.', body: 'Sleep in comfortable river-view tents with heaters and hot water, fuelled by hearty, farm-fresh meals. By day, forge through hidden valleys, chase waterfalls and track wildlife. By night, gather around roaring bonfires under a sky thick with stars. This camp is the launchpad for multi-day Goonch expeditions.', facilities: 'River-view tents · Attached bathrooms · Heaters · Hot water · In-house kitchen', map: 'https://maps.app.goo.gl/neE7oUiH6dm3nZNs8' },
+  { slug: 'pancheshwar', name: 'Pancheshwar', eyebrow: 'WHERE TWO RIVERS MEET', image: P.panch, desc: 'At the dramatic Saryu–Kali confluence, Pancheshwar stands its ground in one of the boldest river landscapes of the Himalayas.', body: 'Expect comfortable river-view tents, hot water and good food. The untamed water at your doorstep is the real draw: this is the launch point for Kali River rafting and fishing excursions targeting the legendary Golden Mahseer. Hike rugged confluence trails or explore deep riverine forests between river adventures.', facilities: 'River-view tents · Detached bathrooms · Air coolers · Hot water · In-house kitchen', map: 'https://maps.app.goo.gl/fTD4CFkqKYB7pbSo8' }
 ];
 const activities = [
-   { title: 'Golden Mahseer Angling', tag: 'THE TIGER OF THE RIVER', icon: Fish, image: P.mahseer, desc: 'The Golden Mahseer is the heavyweight of Himalayan freshwater — a ferocious, elusive fighter thriving in fast, oxygen-rich rapids.', detail: 'Our guides have spent decades reading the river. We handle the logistics, permits, gear, guides and riverside camp so you can focus on the fight.', season: 'March to mid-June · October to November' },
-   { title: 'Goonch Expeditions', tag: 'CHASE THE RIVER GHOST', icon: Waves, image: P.goonch, desc: 'A multi-day test of grit, patience and adventure in remote, unforgiving river terrain.', detail: 'We recommend a 10-day expedition, sleeping in fully equipped mobile camps under the open sky. We coordinate permits, logistics, camp setup and hot meals.', season: 'March to mid-June · October to November' },
-   { title: 'Trekking', tag: 'TRAILS BEYOND THE RIVER', icon: Mountain, image: P.trek, desc: 'Follow steep, pine-scented paths to ridge-top viewpoints and quiet forest clearings most travellers never find.', detail: 'Routes range from brisk morning climbs to full-day pushes through rugged terrain, led by local guides who grew up navigating these hills.', season: 'Plan around seasonal trail conditions' },
-   { title: 'Birding', tag: 'LOOK UP. LISTEN CLOSELY.', icon: Bird, image: P.bird, desc: 'Explore dense riverine forests and wild scrub alive with kingfishers, forktails and raptors.', detail: 'Local naturalists help you explore the habitats and look for resident and migratory species without disturbing the wildlife.', season: 'October to June' }
+  { title: 'Golden Mahseer Angling', tag: 'THE TIGER OF THE RIVER', icon: Fish, image: P.mahseer, desc: 'The Golden Mahseer is the heavyweight of Himalayan freshwater — a ferocious, elusive fighter thriving in fast, oxygen-rich rapids.', detail: 'Our guides have spent decades reading the river. We handle the logistics, permits, gear, guides and riverside camp so you can focus on the fight.', season: 'March to mid-June · October to November' },
+  { title: 'Goonch Expeditions', tag: 'CHASE THE RIVER GHOST', icon: Waves, image: P.goonch, desc: 'A multi-day test of grit, patience and adventure in remote, unforgiving river terrain.', detail: 'We recommend a 10-day expedition, sleeping in fully equipped mobile camps under the open sky. We coordinate permits, logistics, camp setup and hot meals.', season: 'March to mid-June · October to November' },
+  { title: 'Trekking', tag: 'TRAILS BEYOND THE RIVER', icon: Mountain, image: P.trek, desc: 'Follow steep, pine-scented paths to ridge-top viewpoints and quiet forest clearings most travellers never find.', detail: 'Routes range from brisk morning climbs to full-day pushes through rugged terrain, led by local guides who grew up navigating these hills.', season: 'Plan around seasonal trail conditions' },
+  { title: 'Birding', tag: 'LOOK UP. LISTEN CLOSELY.', icon: Bird, image: P.bird, desc: 'Explore dense riverine forests and wild scrub alive with kingfishers, forktails and raptors.', detail: 'Local naturalists help you explore the habitats and look for resident and migratory species without disturbing the wildlife.', season: 'October to June' }
 ];
 const faqs = [
-   ['Where are the camps located?', `We have two camp locations in Uttarakhand, India - Bhikiyasen and
+  ['Where are the camps located?', `We have two camp locations in Uttarakhand, India - Bhikiyasen and
 Pancheshwar.`],
-   ['What is the best time to visit Wild Water Creek?', `The best time to visit is from March to June and Mid September to November ,
+  ['What is the best time to visit Wild Water Creek?', `The best time to visit is from March to June and Mid September to November ,
 when the weather is pleasant and ideal for outdoor activities. Our camps are
 operational in the months of November to February too. We are closed during
 monsoons.`],
-   ['What type of accommodation do the camps offer?', `We offer comfortable and rustic tented accommodations. Our tents at
+  ['What type of accommodation do the camps offer?', `We offer comfortable and rustic tented accommodations. Our tents at
 Bhikiyasen have attached bathrooms while the camp at Pancheshwar has
 detached bathrooms. Air coolers and hot water are available at both locations.`],
-   ['Do you provide meals?', `We have our own kitchens and in-house chef and provide meals as per the type
+  ['Do you provide meals?', `We have our own kitchens and in-house chef and provide meals as per the type
 of booking which includes - Morning tea/coffee, Breakfast, Lunch, Evening
 tea/snacks, Dinner. Guests need to inform us of any dietary restrictions, allergies
 or meal preferences at the time of booking`],
-   ['How do I book a stay at Wild Water Creek?', `You can book by contacting us directly via whatsapp or email us`],
-   ['What is the check-in and check-out time?', `Check-in time is 2 pm, and check-out time is 12 noon.`],
-   ['What activities are available at the camp?', `We offer a range of activities, including fishing, hiking, birdwatching, and
+  ['How do I book a stay at Wild Water Creek?', `You can book by contacting us directly via whatsapp or email us`],
+  ['What is the check-in and check-out time?', `Check-in time is 2 pm, and check-out time is 12 noon.`],
+  ['What activities are available at the camp?', `We offer a range of activities, including fishing, hiking, birdwatching, and
 relaxation`],
-   ['Do you provide fishing equipment and guides?', `Yes, we provide fishing equipment and expert guides to ensure a memorable
+  ['Do you provide fishing equipment and guides?', `Yes, we provide fishing equipment and expert guides to ensure a memorable
 fishing experience at an additional cost.`],
-   ['Are there any age restrictions for activities?', `Yes, some activities may have age restrictions. Please contact us for more
+  ['Are there any age restrictions for activities?', `Yes, some activities may have age restrictions. Please contact us for more
 information. We provide safety guidelines and participants have to sign a consent
 form informing them of these.`],
-   ['How do I get to the camps?', `Please refer to our contact and location page. We provide pickup and drop-off
+  ['How do I get to the camps?', `Please refer to our contact and location page. We provide pickup and drop-off
 services from Delhi Airport/Railway station (at an additional cost to your overall
 billing).`],
-   ['Do you accept credit/debit cards or online payments?', `Presently, we accept online payments via UPI and bank transfer.`],
-   ['Is the camp safe and secure?', `Yes, the campsites are safe and secure. However, as we are located close to the
+  ['Do you accept credit/debit cards or online payments?', `Presently, we accept online payments via UPI and bank transfer.`],
+  ['Is the camp safe and secure?', `Yes, the campsites are safe and secure. However, as we are located close to the
 forest areas, we recommend using caution when moving within and beyond
 campgrounds.
 Please read the following safety Regulations:
@@ -56,8 +220,8 @@ Please read the following safety Regulations:
     • Drugs are strictly prohibited within the camp premises, other than any
        prescribed medication (please carry your valid prescription for the same)
     • Use of satellite phones are not allowed in India`],
-   ['What medical facilities are available at the camp?', `We have a first-aid kit at each camp.`],
-   ['Are your camps pet-friendly?', `We are pet-friendly and welcome your furry friends to join you on your stay at
+  ['What medical facilities are available at the camp?', `We have a first-aid kit at each camp.`],
+  ['Are your camps pet-friendly?', `We are pet-friendly and welcome your furry friends to join you on your stay at
 Wild Water Creek! However, please note that due to our locations near the forest,
 there is a risk of leopard/tiger/wild elephant sightings in the area. We appreciate
 your understanding and cooperation in ensuring a safe and enjoyable stay for all
@@ -71,23 +235,102 @@ our wildlife, we require that:
        additional charge which will be added to your overall billing.`]
 ];
 const bookingNotes = [
-   'Prices are subject to change at any given time without any prior notice.',
-   'GST would be applicable as per Government of India regulations.',
-   'Check-in/Check-out: Check-in time is 14:00 pm and check-out time is 12:00 noon. We can accommodate early check-in and late check-outs depending on availability of tents and preferably on prior notice.',
-   'Maximum 3 adults or 2 adults with two children below 5 years would be allowed per room. We can provide an extra mattress for an extra adult/child per room. Check with the management at the time of booking.',
-   'Minimum Stay: We have a minimum stay requirement of 2 nights.',
-   'Guest Information: We require accurate guest information, including names, ages, and contact details, to ensure a smooth check-in process. Please provide a copy of your aadhar card or passport for our records. NRIs/foreigners are required to show their passport at the time of check-in.Indian citizens are required to show their valid identity proof at the time of check-in.',
-   'We reserve the right to cancel the booking in case the identity is not verified because of lack of proper documents or submission of false documents. No refund would be given in such a case.'
+  'Prices are subject to change at any given time without any prior notice.',
+  'GST would be applicable as per Government of India regulations.',
+  'Check-in/Check-out: Check-in time is 14:00 pm and check-out time is 12:00 noon. We can accommodate early check-in and late check-outs depending on availability of tents and preferably on prior notice.',
+  'Maximum 3 adults or 2 adults with two children below 5 years would be allowed per room. We can provide an extra mattress for an extra adult/child per room. Check with the management at the time of booking.',
+  'Minimum Stay: We have a minimum stay requirement of 2 nights.',
+  'Guest Information: We require accurate guest information, including names, ages, and contact details, to ensure a smooth check-in process. Please provide a copy of your aadhar card or passport for our records. NRIs/foreigners are required to show their passport at the time of check-in.Indian citizens are required to show their valid identity proof at the time of check-in.',
+  'We reserve the right to cancel the booking in case the identity is not verified because of lack of proper documents or submission of false documents. No refund would be given in such a case.'
 ];
 function Eyebrow({ children }) { return <div className="eyebrow">{children}</div> }
 function SectionTitle({ eyebrow, title, copy, light = false }) { return <div className={`section-title ${light ? 'light' : ''}`}><Eyebrow>{eyebrow}</Eyebrow><h2>{title}</h2>{copy && <p>{copy}</p>}</div> }
-function Header() { const [open, setOpen] = React.useState(false); const loc = useLocation(); React.useEffect(() => setOpen(false), [loc]); return <><div className="topline"><span><Phone size={13} /> +91 97115 30411</span><span><Mail size={13} /> wild@wildwatercreek.com</span><a href={wa()}>Plan your river escape <ArrowUpRight size={13} /></a></div><header className="header"><div className="nav-wrap"><Link to="/" className="brand"><img src={IMG + 'wild-water-creek-logo.png'} alt="Wild Water Creek" /></Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X /> : <Menu />}</button><nav className={open ? 'nav open' : 'nav'}><NavLink to="/">Home</NavLink><NavLink to="/about">About</NavLink><div className="nav-dropdown"><NavLink to="/camps" aria-haspopup="true">Our Camps <ChevronDown size={12} /></NavLink><div className="nav-submenu"><NavLink to="/camps/bhikiyasain">Bhikiyasain</NavLink><NavLink to="/camps/pancheshwar">Pancheshwar</NavLink></div></div><NavLink to="/activities">Activities</NavLink><NavLink to="/journal">Journal</NavLink><NavLink to="/faq">FAQs</NavLink><Link className="nav-cta" to="/contact">Enquire now <ArrowUpRight size={16} /></Link></nav></div></header></> }
+function Header() {
+  const [open, setOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+  const loc = useLocation();
+  const isHome = loc.pathname === '/';
+
+  React.useEffect(() => setOpen(false), [loc]);
+  React.useEffect(() => {
+    const updateScrollState = () => setScrolled(window.scrollY > 40);
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollState);
+  }, []);
+
+  return <>
+    <div className={`topline${isHome ? ' home-topline' : ''}`}>
+      <span><Phone size={13} /> +91 97115 30411</span>
+      <span><Mail size={13} /> wild@wildwatercreek.com</span>
+      <a href={wa()}>Plan your river escape <ArrowUpRight size={13} /></a>
+    </div>
+    <header className={`header${isHome ? ` home-header${scrolled ? ' home-header-scrolled' : ''}` : ''}`}>
+      <div className="nav-wrap">
+        <Link to="/" className="brand"><img src={IMG + 'wild-water-creek-logo.png'} alt="Wild Water Creek" /></Link>
+        <button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X /> : <Menu />}</button>
+        <nav className={open ? 'nav open' : 'nav'}>
+          <NavLink to="/">Home</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <div className="nav-dropdown">
+            <NavLink to="/camps" aria-haspopup="true">Our Camps <ChevronDown size={12} /></NavLink>
+            <div className="nav-submenu">
+              <NavLink to="/camps/bhikiyasain">Bhikiyasain</NavLink>
+              <NavLink to="/camps/pancheshwar">Pancheshwar</NavLink>
+            </div>
+          </div>
+          <NavLink to="/activities">Activities</NavLink>
+          <NavLink to="/journal">Journal</NavLink>
+          <NavLink to="/faq">FAQs</NavLink>
+          <Link className="nav-cta" to="/contact">Enquire now <ArrowUpRight size={16} /></Link>
+        </nav>
+      </div>
+    </header>
+  </>
+}
 function Footer() { return <footer className="footer"><div className="footer-logos"><span>THE KUMAON HIMALAYA</span><span>RIVERSIDE CAMPS</span><span>RAW ADVENTURE · REAL COMFORT</span></div><div className="footer-main"><div className="footer-brandcol"><img src={IMG + 'wild-water-creek-logo.png'} alt="Wild Water Creek" /><p>Raw Himalayan adventure, without roughing it. Two off-beat riverside camps in the rugged Kumaon Himalayas.</p><a className="footer-map" href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Find us on map <MapPin size={15} /></a></div><div><h4>EXPLORE</h4><Link to="/about">About us</Link><Link to="/camps">Our camps</Link><Link to="/activities">Activities</Link><Link to="/journal">Journal</Link><Link to="/faq">FAQs</Link></div><div><h4>OUR CAMPS</h4><Link to="/camps/bhikiyasain">Bhikiyasain</Link><Link to="/camps/pancheshwar">Pancheshwar</Link><a href="https://maps.app.goo.gl/neE7oUiH6dm3nZNs8" target="_blank" rel="noreferrer">Bhikiyasain map</a><a href="https://maps.app.goo.gl/fTD4CFkqKYB7pbSo8" target="_blank" rel="noreferrer">Pancheshwar map</a></div><div><h4>GET IN TOUCH</h4><a href={`tel:+${PHONE}`}>+91 97115 30411</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a><a href={wa()} target="_blank" rel="noreferrer">WhatsApp enquiries</a><a href="https://instagram.com/wildwatercreek/links" target="_blank" rel="noreferrer">Videos & social links</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Wild Water Creek. All rights reserved.</span><span>Travel gently. Leave no trace.</span></div></footer> }
 function WhatsApp() { return <a className="wa-float" href={wa()} target="_blank" rel="noreferrer"><Phone size={18} /><span>Enquire on WhatsApp</span></a> }
-function Layout({ children }) { return <><Header />{children}<Footer /><WhatsApp /></> }
+function Layout({ children }) { return <><Header />{children}<Footer /><WhatsApp /><MotionObserver /></> }
+function MotionObserver() {
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return undefined;
+
+    const motionGroups = [
+      { selector: '.section-title', direction: 'up' },
+      { selector: '.video-heading > div, .recommended-copy, .destination-copy, .offer-panel, .contact-details', direction: 'left' },
+      { selector: '.packs-copy, .about-copy > div, .camp-row-copy, .activity-detail-copy, .contact-form', direction: 'right' }
+    ];
+    const targets = [];
+
+    motionGroups.forEach(({ selector, direction }) => {
+      document.querySelectorAll(selector).forEach(element => {
+        element.classList.add('motion-reveal', `motion-reveal--${direction}`);
+        targets.push(element);
+      });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+
+    targets.forEach(element => observer.observe(element));
+
+    return () => {
+      observer.disconnect();
+      targets.forEach(element => element.classList.remove('motion-reveal', 'motion-reveal--up', 'motion-reveal--left', 'motion-reveal--right', 'is-visible'));
+    };
+  }, []);
+
+  return null;
+}
 function Torn() { return <div className="torn" /> }
 function Hero() { const slides = [{ image: P.hero, kicker: 'RAW HIMALAYAN ADVENTURE · UTTARAKHAND', script: 'For the restless', line: 'Two riverside camps. Countless ways to go wild.' }, { image: P.river, kicker: 'FOLLOW THE RIVER · FIND YOUR WILD', script: 'Where the rivers run free', line: 'Untamed landscapes. Real comfort. Local know-how.' }, { image: P.panch, kicker: 'THE KUMAON HIMALAYA · INDIA', script: 'The wild is calling', line: 'Choose your camp and plan your next river escape.' }]; const [index, setIndex] = React.useState(0); const slide = slides[index]; const change = (step) => setIndex(current => (current + step + slides.length) % slides.length); React.useEffect(() => { const timer = window.setInterval(() => setIndex(current => (current + 1) % slides.length), 6000); return () => window.clearInterval(timer) }, [slides.length]); return <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(9,28,26,.78),rgba(9,28,26,.16)),url(${slide.image})` }}><div className="hero-copy"><Eyebrow>{slide.kicker}</Eyebrow><p className="script">{slide.script}</p><h1>Wild Water<br /><span>Creek</span></h1><p className="hero-sub">Raw Himalayan adventure,<br />without roughing it.</p><div className="hero-actions"><Link className="pill-btn" to="/camps">Explore our camps <ArrowUpRight size={17} /></Link><a className="hero-link" href={wa()} target="_blank" rel="noreferrer">Plan your adventure <ArrowRight size={16} /></a></div><div className="hero-search"><span>{slide.line}</span><Link to="/contact">START EXPLORING <ArrowUpRight size={15} /></Link></div></div><div className="hero-sidecards"><Link to="/camps/bhikiyasain" className="hero-card"><img src={P.bhiki} /><strong>Bhikiyasain</strong><small>River hideaway</small></Link><Link to="/camps/pancheshwar" className="hero-card"><img src={P.panch} /><strong>Pancheshwar</strong><small>Where rivers meet</small></Link></div><div className="hero-bottom"><span>29° N · KUMAON HIMALAYA</span><div className="hero-controls"><button onClick={() => change(-1)} aria-label="Previous slide">←</button>{slides.map((s, i) => <button key={s.kicker} className={index === i ? 'selected' : ''} onClick={() => setIndex(i)} aria-label={`Show slide ${i + 1}`} />)}<button onClick={() => change(1)} aria-label="Next slide">→</button></div><span>RIVER / WILDERNESS / YOU</span></div></section> }
-function Home() { return <Layout><main><Hero /><Torn /><section className="partner-strip"><span className="partner-word">TWO CAMPS</span><span className="partner-word">ONE WILD HIMALAYA</span><span className="partner-word">RIVER-LED EXPERIENCES</span><span className="partner-word">LOCAL KNOW-HOW</span></section><section className="categories section-pad"><SectionTitle eyebrow="CHOOSE YOUR KIND OF WILD" title={<>Find your <em>river rhythm.</em></>} copy="A place for anglers, explorers and anyone who feels at home in the outdoors." /><div className="category-links"><Link to="/activities">Golden Mahseer <span>Fishing</span><img src={P.mahseer} /></Link><Link to="/activities">Goonch <span>Expeditions</span><img src={P.goonch} /></Link><Link to="/activities">Forest trails <span>Trekking</span><img src={P.trek} /></Link><Link to="/activities">Riverlife <span>Birding</span><img src={P.bird} /></Link></div></section><section className="activity-cards"><Link to="/activities" className="activity-tile tile-small" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.72),transparent 65%),url(${P.bhikiNight})` }}><span>01 / STAY</span><h3>Riverside<br />camp life</h3><u>Explore more</u></Link><Link to="/activities" className="activity-tile tile-large" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.75),transparent 70%),url(${P.mahseerTeam})` }}><span>02 / ANGLING</span><h3>Golden Mahseer<br />Angling</h3><u>Explore more</u></Link><Link to="/activities" className="activity-tile tile-small" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.72),transparent 65%),url(${P.goonchTeam})` }}><span>03 / EXPEDITION</span><h3>Chase the<br />Goonch</h3><u>Explore more</u></Link></section><section className="recommended section-pad"><div className="recommended-images"><img className="rec-img-one" src={P.bhikiValley} /><img className="rec-img-two" src={P.panchInside} /><div className="image-stamp">WILD<br />BY NATURE</div></div><div className="recommended-copy"><Eyebrow>BUILT FOR THE RESTLESS</Eyebrow><h2>Adventure at the edge.<br /><em>Comfort at the end.</em></h2><p>We didn't build Wild Water Creek for the faint of heart. We built it for travellers who want to push past the edge of the map and still enjoy a hot shower and a real bed at the end of the day.</p><p>We're not a luxury resort, but we're a long way from a bare-bones trekking camp. Think untamed Himalaya, comfortable river-view tents, reliable hot water and hearty camp meals.</p><h3>Our way of doing wild</h3><div className="awards-row"><span><TentTree /> Riverside tents</span><span><Flame /> Bonfire nights</span><span><Coffee /> Hearty meals</span></div><Link className="text-button" to="/about">Discover our story <ArrowUpRight size={16} /></Link></div></section><Torn /><section className="packs section-pad"><div className="packs-copy"><p className="script">Just relax and enjoy</p><h2>What makes<br /><em>the experience.</em></h2><div className="pack-item"><img src={P.fire} /><div><h3>Hearty camp meals</h3><p>Our in-house kitchen and chef serve meals as per your booking, from morning tea to dinner.</p></div></div><div className="pack-item"><img src={P.bhiki} /><div><h3>Comfortable camp stays</h3><p>Rustic river-view tents, hot water and the comforts that make a wilderness stay enjoyable.</p></div></div><div className="pack-item"><img src={P.mahseer} /><div><h3>Local guides & know-how</h3><p>Decades of river knowledge and local guides who know the terrain.</p></div></div><div className="pack-item"><img src={P.goonch} /><div><h3>Expedition logistics</h3><p>For fishing journeys, we coordinate permits, gear, guides and camp logistics.</p></div></div></div><div className="packs-photo"><img src={P.panchInside} alt="Comfortable riverside tent at Wild Water Creek" /><div className="photo-note">THE WILD, WITH A WARM WELCOME</div></div></section><section className="holiday section-pad"><SectionTitle eyebrow="TWO RIVERSIDE WORLDS" title={<>Pick the camp <em>you prefer.</em></>} copy="Two distinct landscapes in the Kumaon Himalayas. Choose your base and let the river set the pace." /><div className="camp-grid">{camps.map((c, i) => <article className="camp-card" key={c.slug}><div className="camp-image"><img src={c.image} /><span>0{i + 1} / 02</span></div><div className="camp-info"><Eyebrow>{c.eyebrow}</Eyebrow><h3>Wild Water Creek<br /><em>{c.name}</em></h3><p>{c.desc}</p><Link className="text-button" to={`/camps/${c.slug}`}>Explore camp <ArrowUpRight size={16} /></Link></div></article>)}</div></section><section className="home-locations section-pad"><SectionTitle eyebrow="FIND YOUR WAY TO THE RIVER" title={<>Two places. <em>One wild welcome.</em></>} copy="Choose your riverside base in the Kumaon Himalayas and open directions to the camp." /><div className="map-cards">{camps.map(c => <a className="map-card" key={c.slug} href={c.map} target="_blank" rel="noreferrer"><div className="map-card-image" style={{ backgroundImage: `url(${c.image})` }}><MapPin /></div><div><Eyebrow>UTTARAKHAND, INDIA</Eyebrow><h3>Wild Water Creek<br /><em>{c.name}</em></h3><span>Open in Google Maps <ArrowUpRight size={15} /></span></div></a>)}</div></section><section className="video-section"><div className="video-cover" style={{ backgroundImage: `linear-gradient(rgba(5,24,22,.28),rgba(5,24,22,.45)),url(${P.river})` }}><p className="script">Dream more & explore</p><h2>We take you<br />to the wild.</h2><a className="play-button" href="https://instagram.com/wildwatercreek/links" target="_blank" rel="noreferrer" aria-label="Watch Wild Water Creek videos">▶</a><a className="video-caption" href="https://instagram.com/wildwatercreek/links" target="_blank" rel="noreferrer">WATCH OUR STORIES <ArrowUpRight size={15} /></a></div></section><section className="activities section-pad"><SectionTitle eyebrow="GO BEYOND THE RIVERBANK" title={<>Adventure comes in <em>many forms.</em></>} copy="From powerful Himalayan fish to quiet forest trails, find the experience that calls to you." /><div className="activity-grid">{activities.map((a, i) => <Link to="/activities" className="activity-card" key={a.title}><div className="activity-img"><img src={a.image} /><span>0{i + 1}</span></div><div className="activity-meta"><a.icon size={18} /><span>{a.tag}</span></div><h3>{a.title}</h3><p>{a.desc}</p><span className="text-button">Discover more <ArrowUpRight size={15} /></span></Link>)}</div></section><section className="destination section-pad"><div className="destination-copy"><p className="script">Find your way here</p><h2>Explore the<br /><em>Kumaon wild.</em></h2><p>Our two camps are tucked into the rugged Kumaon Himalayas, each with its own river, landscape and character.</p><div className="destination-list">{camps.map(c => <a href={c.map} target="_blank" rel="noreferrer" key={c.slug}><MapPin /><span><b>{c.name}</b><small>Uttarakhand, India</small></span><ArrowUpRight /></a>)}</div><p className="airport-note"><Plane size={16} /> Nearest domestic airport: Pantnagar<br /><Plane size={16} /> Nearest international airport: Indira Gandhi International Airport, New Delhi</p></div><div className="destination-map"><div className="map-lines" /><div className="map-pin pin-one"><MapPin /><b>Bhikiyasain</b></div><div className="map-pin pin-two"><MapPin /><b>Pancheshwar</b></div><span className="map-label">KUMAON<br />HIMALAYA</span></div></section><section className="team section-pad"><SectionTitle eyebrow="LIFE ALONG THE RIVER." title={<>A few moments in <em>the wild.</em></>} copy="Fishing days, riverside evenings and camp life across our two Himalayan locations." /><div className="team-photo-grid"><img src={P.mahseerTeam} /><img src={P.goonchAngler} /><img src={P.fire} /><img src={P.bhiki} /></div></section><section className="offers"><div className="offer-panel"><Eyebrow>PLAN YOUR NEXT ESCAPE</Eyebrow><h2>Make time for<br /><em>the untamed.</em></h2><p>Tell us what kind of river journey you have in mind. Our team will help you plan your stay.</p><Link className="pill-btn" to="/contact">Enquire about a trip <ArrowUpRight size={17} /></Link></div><div className="offer-image" style={{ backgroundImage: `linear-gradient(rgba(5,20,18,.15),rgba(5,20,18,.2)),url(${P.goonch})` }} /></section><section className="faq-preview section-pad"><div><SectionTitle eyebrow="GOOD TO KNOW BEFORE YOU GO" title={<>A few things to <em>know.</em></>} copy="Find quick answers about camp life, bookings and planning your trip." /><Link className="text-button" to="/faq">Read all FAQs <ArrowUpRight size={16} /></Link></div><FAQList items={faqs.slice(0, 5)} /></section><section className="contact-cta"><Eyebrow>THE RIVER IS CALLING</Eyebrow><h2>Ready to go a little further?</h2><p>Start with a message. We’ll help you take it from there.</p><Link className="pill-btn" to="/contact">Get in touch <ArrowUpRight size={17} /></Link></section></main></Layout> }
+function Home() { return <Layout><main><Hero /><Torn /><section className="partner-strip"><span className="partner-word">TWO CAMPS</span><span className="partner-word">ONE WILD HIMALAYA</span><span className="partner-word">RIVER-LED EXPERIENCES</span><span className="partner-word">LOCAL KNOW-HOW</span></section><section className="categories section-pad"><SectionTitle eyebrow="CHOOSE YOUR KIND OF WILD" title={<>Find your <em>river rhythm.</em></>} copy="A place for anglers, explorers and anyone who feels at home in the outdoors." /><div className="category-links"><Link to="/activities">Golden Mahseer <span>Fishing</span><img src={P.mahseer} /></Link><Link to="/activities">Goonch <span>Expeditions</span><img src={P.goonch} /></Link><Link to="/activities">Forest trails <span>Trekking</span><img src={P.trek} /></Link><Link to="/activities">Riverlife <span>Birding</span><img src={P.bird} /></Link></div></section><section className="activity-cards"><Link to="/activities" className="activity-tile tile-small" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.72),transparent 65%),url(${P.bhikiNight})` }}><span>01 / STAY</span><h3>Riverside<br />camp life</h3><u>Explore more</u></Link><Link to="/activities" className="activity-tile tile-large" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.75),transparent 70%),url(${P.mahseerTeam})` }}><span>02 / ANGLING</span><h3>Golden Mahseer<br />Angling</h3><u>Explore more</u></Link><Link to="/activities" className="activity-tile tile-small" style={{ backgroundImage: `linear-gradient(0deg,rgba(5,22,19,.72),transparent 65%),url(${P.goonchTeam})` }}><span>03 / EXPEDITION</span><h3>Chase the<br />Goonch</h3><u>Explore more</u></Link></section><section className="recommended section-pad"><div className="recommended-images"><img className="rec-img-one" src={P.bhikiValley} /><img className="rec-img-two" src={P.panchInside} /><div className="image-stamp">WILD<br />BY NATURE</div></div><div className="recommended-copy"><Eyebrow>BUILT FOR THE RESTLESS</Eyebrow><h2>Adventure at the edge.<br /><em>Comfort at the end.</em></h2><p>We didn't build Wild Water Creek for the faint of heart. We built it for travellers who want to push past the edge of the map and still enjoy a hot shower and a real bed at the end of the day.</p><p>We're not a luxury resort, but we're a long way from a bare-bones trekking camp. Think untamed Himalaya, comfortable river-view tents, reliable hot water and hearty camp meals.</p><h3>Our way of doing wild</h3><div className="awards-row"><span><TentTree /> Riverside tents</span><span><Flame /> Bonfire nights</span><span><Coffee /> Hearty meals</span></div><Link className="text-button" to="/about">Discover our story <ArrowUpRight size={16} /></Link></div></section><Torn /><section className="packs section-pad"><div className="packs-copy"><p className="script">Just relax and enjoy</p><h2>What makes<br /><em>the experience.</em></h2><div className="pack-item"><img src={P.fire} /><div><h3>Hearty camp meals</h3><p>Our in-house kitchen and chef serve meals as per your booking, from morning tea to dinner.</p></div></div><div className="pack-item"><img src={P.bhiki} /><div><h3>Comfortable camp stays</h3><p>Rustic river-view tents, hot water and the comforts that make a wilderness stay enjoyable.</p></div></div><div className="pack-item"><img src={P.mahseer} /><div><h3>Local guides & know-how</h3><p>Decades of river knowledge and local guides who know the terrain.</p></div></div><div className="pack-item"><img src={P.goonch} /><div><h3>Expedition logistics</h3><p>For fishing journeys, we coordinate permits, gear, guides and camp logistics.</p></div></div></div><div className="packs-photo"><img src={P.panchInside} alt="Comfortable riverside tent at Wild Water Creek" /><div className="photo-note">THE WILD, WITH A WARM WELCOME</div></div></section><section className="holiday section-pad"><SectionTitle eyebrow="TWO RIVERSIDE WORLDS" title={<>Pick the camp <em>you prefer.</em></>} copy="Two distinct landscapes in the Kumaon Himalayas. Choose your base and let the river set the pace." /><div className="camp-grid">{camps.map((c, i) => <article className="camp-card" key={c.slug}><div className="camp-image"><img src={c.image} /><span>0{i + 1} / 02</span></div><div className="camp-info"><Eyebrow>{c.eyebrow}</Eyebrow><h3>Wild Water Creek<br /><em>{c.name}</em></h3><p>{c.desc}</p><Link className="text-button" to={`/camps/${c.slug}`}>Explore camp <ArrowUpRight size={16} /></Link></div></article>)}</div></section><section className="home-locations section-pad"><SectionTitle eyebrow="FIND YOUR WAY TO THE RIVER" title={<>Two places. <em>One wild welcome.</em></>} copy="Choose your riverside base in the Kumaon Himalayas and open directions to the camp." /><div className="map-cards">{camps.map(c => <a className="map-card" key={c.slug} href={c.map} target="_blank" rel="noreferrer"><div className="map-card-image" style={{ backgroundImage: `url(${c.image})` }}><MapPin /></div><div><Eyebrow>UTTARAKHAND, INDIA</Eyebrow><h3>Wild Water Creek<br /><em>{c.name}</em></h3><span>Open in Google Maps <ArrowUpRight size={15} /></span></div></a>)}</div></section><VideoGallery /><section className="activities section-pad"><SectionTitle eyebrow="GO BEYOND THE RIVERBANK" title={<>Adventure comes in <em>many forms.</em></>} copy="From powerful Himalayan fish to quiet forest trails, find the experience that calls to you." /><div className="activity-grid">{activities.map((a, i) => <Link to="/activities" className="activity-card" key={a.title}><div className="activity-img"><img src={a.image} /><span>0{i + 1}</span></div><div className="activity-meta"><a.icon size={18} /><span>{a.tag}</span></div><h3>{a.title}</h3><p>{a.desc}</p><span className="text-button">Discover more <ArrowUpRight size={15} /></span></Link>)}</div></section><section className="destination section-pad"><div className="destination-copy"><p className="script">Find your way here</p><h2>Explore the<br /><em>Kumaon wild.</em></h2><p>Our two camps are tucked into the rugged Kumaon Himalayas, each with its own river, landscape and character.</p><div className="destination-list">{camps.map(c => <a href={c.map} target="_blank" rel="noreferrer" key={c.slug}><MapPin /><span><b>{c.name}</b><small>Uttarakhand, India</small></span><ArrowUpRight /></a>)}</div><p className="airport-note"><Plane size={16} /> Nearest domestic airport: Pantnagar<br /><Plane size={16} /> Nearest international airport: Indira Gandhi International Airport, New Delhi</p></div><div className="destination-map"><div className="map-lines" /><div className="map-pin pin-one"><MapPin /><b>Bhikiyasain</b></div><div className="map-pin pin-two"><MapPin /><b>Pancheshwar</b></div><span className="map-label">KUMAON<br />HIMALAYA</span></div></section><section className="team section-pad"><SectionTitle eyebrow="LIFE ALONG THE RIVER." title={<>A few moments in <em>the wild.</em></>} copy="Fishing days, riverside evenings and camp life across our two Himalayan locations." /><div className="team-photo-grid"><img src={P.mahseerTeam} /><img src={P.goonchAngler} /><img src={P.fire} /><img src={P.bhiki} /></div></section><section className="offers"><div className="offer-panel"><Eyebrow>PLAN YOUR NEXT ESCAPE</Eyebrow><h2>Make time for<br /><em>the untamed.</em></h2><p>Tell us what kind of river journey you have in mind. Our team will help you plan your stay.</p><Link className="pill-btn" to="/contact">Enquire about a trip <ArrowUpRight size={17} /></Link></div><div className="offer-image" style={{ backgroundImage: `linear-gradient(rgba(5,20,18,.15),rgba(5,20,18,.2)),url(${P.goonch})` }} /></section><section className="faq-preview section-pad"><div><SectionTitle eyebrow="GOOD TO KNOW BEFORE YOU GO" title={<>A few things to <em>know.</em></>} copy="Find quick answers about camp life, bookings and planning your trip." /><Link className="text-button" to="/faq">Read all FAQs <ArrowUpRight size={16} /></Link></div><FAQList items={faqs.slice(0, 5)} /></section><ReviewSection /><section className="contact-cta"><Eyebrow>THE RIVER IS CALLING</Eyebrow><h2>Ready to go a little further?</h2><p>Start with a message. We’ll help you take it from there.</p><Link className="pill-btn" to="/contact">Get in touch <ArrowUpRight size={17} /></Link></section></main></Layout> }
 function About() { return <Layout><PageHero image={P.bhikiNight} script="The story behind the wild" title={<>Raw Himalayan<br /><em>adventure.</em></>} text="Wild Water Creek — raw Himalayan adventure, without roughing it." /><section className="about-copy section-pad"><div><Eyebrow>OUR PHILOSOPHY</Eyebrow><h2>For the restless,<br /><em>not the faint of heart.</em></h2></div><div><p>We run two off-beat riverside camps deep in the rugged Kumaon Himalayas: one hidden in the wild folds of Bhikiyasain, and another standing its ground at the dramatic Saryu–Kali confluence in Pancheshwar.</p><p>Out here, the tarmac turns to dirt and the wild rivers take over. We give you steep trails, ferocious currents and skies thick with stars — backed by comfortable river-view tents, reliable hot water and hearty camp meals.</p><p>No crowds. Just a roaring bonfire, the sound of the river and an unfiltered disconnect.</p></div></section><section className="about-wide"><img src={P.river} /><div><p className="script">The middle ground, done right</p><h2>Genuine wilderness.<br /><em>Comfort that counts.</em></h2></div></section><section className="section-pad values-grid"><div><TentTree /><h3>Comfortable camps</h3><p>Rustic river-view tents, hot water and the essentials after a day outdoors.</p></div><div><Compass /><h3>Local knowledge</h3><p>Guides who know the river, terrain and seasonal conditions.</p></div><div><Waves /><h3>Wild landscapes</h3><p>Two distinctive riverside settings in the rugged Kumaon Himalayas.</p></div></section></Layout> }
 function PageHero({ image, script, title, text }) { return <section className="page-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(8,27,25,.78),rgba(8,27,25,.12)),url(${image})` }}><div><p className="script">{script}</p><h1>{title}</h1><p>{text}</p></div></section> }
 function Camps() { return <Layout><PageHero image={P.panch} script="Two riverside worlds" title={<>Find your<br /><em>river escape.</em></>} text="Two off-beat camps in the rugged Kumaon Himalayas, each with a different story to tell." /><section className="camp-directory section-pad">{camps.map((c, i) => <article className={`camp-row ${i % 2 ? 'reverse' : ''}`} key={c.slug}><div className="camp-row-image"><img src={c.image} /><span>0{i + 1} / 02</span></div><div className="camp-row-copy"><Eyebrow>{c.eyebrow}</Eyebrow><h2>Wild Water Creek<br /><em>{c.name}</em></h2><p>{c.body}</p><p className="facility-note">{c.facilities}</p><div className="camp-actions"><Link className="pill-btn dark" to={`/camps/${c.slug}`}>Discover this camp <ArrowUpRight size={16} /></Link><a className="text-button" href={c.map} target="_blank" rel="noreferrer">View map <MapPin size={15} /></a></div></div></article>)}</section></Layout> }
