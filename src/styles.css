@@ -134,6 +134,9 @@ img {
   border: 0;
   color: white;
 }
+.hero-shell {
+  position: relative;
+}
 .hero {
   height: min(780px, calc(100vh - 114px));
   min-height: 620px;
@@ -146,31 +149,34 @@ img {
   padding: 5% 4.2%;
   overflow: hidden;
 }
+
+.hero-tear {
+  position: absolute;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(90px, 8.92vw, 170px);
+  display: block;
+  pointer-events: none;
+}
+.page-hero-tear {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  filter: drop-shadow(0 -3px 4px rgba(16, 44, 45, 0.16));
+  pointer-events: none;
+}
+
 .hero:after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   background: linear-gradient(0deg, #081c1a88, transparent 35%);
-  pointer-events: none;
-}
-.hero::before,
-.page-hero::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 38px;
-  background: var(--paper);
-  clip-path: polygon(
-    0 57%, 4% 32%, 8% 68%, 12% 18%, 17% 54%, 21% 39%,
-    26% 76%, 31% 15%, 36% 61%, 40% 44%, 46% 71%, 51% 24%,
-    56% 63%, 62% 35%, 67% 77%, 73% 10%, 78% 58%, 84% 29%,
-    89% 69%, 94% 19%, 100% 54%, 100% 100%, 0 100%
-  );
-  filter: drop-shadow(0 -3px 4px rgba(16, 44, 45, 0.16));
   pointer-events: none;
 }
 .hero-copy {
@@ -322,36 +328,11 @@ img {
   letter-spacing: 0.18em;
 }
 .torn {
+  display: block;
+  width: 100%;
   height: 60px;
-  background: linear-gradient(175deg, #e9e9e4 0%, var(--paper) 78%);
   margin-top: -1px;
   filter: drop-shadow(0 4px 3px rgba(16, 44, 45, 0.08));
-  clip-path: polygon(
-    0 25%,
-    4% 55%,
-    8% 18%,
-    13% 48%,
-    18% 12%,
-    23% 61%,
-    28% 25%,
-    33% 52%,
-    38% 8%,
-    43% 43%,
-    48% 68%,
-    53% 20%,
-    58% 51%,
-    63% 10%,
-    68% 58%,
-    73% 24%,
-    78% 65%,
-    83% 14%,
-    88% 47%,
-    93% 19%,
-    97% 57%,
-    100% 22%,
-    100% 100%,
-    0 100%
-  );
 }
 .partner-strip {
   background: var(--paper);
@@ -1666,13 +1647,14 @@ img {
     font-size: 17px;
   }
   .hero-sidecards {
-    bottom: 85px;
-    left: 6%;
-    right: 6%;
-    justify-content: flex-end;
+    position: static;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 6% 36px;
+    background: var(--paper);
   }
   .hero-card {
-    width: 38%;
+    width: 42%;
     height: 155px;
     padding: 12px;
   }
@@ -2217,6 +2199,10 @@ img {
   cursor: pointer;
   font-size: 12px;
 }
+.hero-controls button:first-child,
+.hero-controls button:last-child {
+  transform: translateY(-10px);
+}
 .hero-controls button:nth-child(2),
 .hero-controls button:nth-child(3),
 .hero-controls button:nth-child(4) {
@@ -2353,24 +2339,13 @@ img {
   isolation: isolate;
   background: transparent;
 }
-.categories::before,
-.recommended::before,
-.activities::before,
-.faq-preview::before {
-  content: "";
+.section-tear {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: #e9e9e4;
-  clip-path: polygon(
-    0 30px, 6% 8px, 12% 34px, 19% 0, 26% 27px, 33% 6px,
-    41% 36px, 49% 4px, 57% 31px, 64% 0, 72% 35px, 80% 7px,
-    88% 32px, 95% 2px, 100% 25px, 100% calc(100% - 30px),
-    94% 100%, 87% calc(100% - 34px), 79% 100%, 71% calc(100% - 25px),
-    62% 100%, 54% calc(100% - 37px), 46% 100%, 37% calc(100% - 27px),
-    29% 100%, 20% calc(100% - 35px), 12% 100%, 5% calc(100% - 26px),
-    0 calc(100% - 33px)
-  );
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .recommended {
   background: transparent;
